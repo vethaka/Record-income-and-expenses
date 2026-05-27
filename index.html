@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <title>บันทึกรายรับ-รายจ่าย | คนขับรถรับจ้าง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div>
+        <h1>📒 บันทึกรายรับ-รายจ่าย</h1>
+        <p class="subtitle">สำหรับคนขับรถรับจ้าง</p>
+      </div>
+      <div class="month-picker">
+        <label for="monthFilter">เดือน:</label>
+        <input type="month" id="monthFilter" />
+      </div>
+    </div>
+  </header>
+
+  <nav class="tab-bar container">
+    <button class="tab active" data-tab="dashboard">📊 สรุป</button>
+    <button class="tab" data-tab="add">➕ บันทึก</button>
+    <button class="tab" data-tab="list">📋 รายการ</button>
+    <button class="tab" data-tab="goal">🎯 เป้าหมาย</button>
+  </nav>
+
+  <main class="container">
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="goal-card" id="goalCard">
+        <div class="goal-text">
+          <span>เป้ารายได้เดือนนี้</span>
+          <strong id="goalAmount">฿0</strong>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="goalProgress"></div></div>
+          <div class="progress-meta">
+            <span id="goalPercent">0%</span>
+            <span id="goalRemaining">เหลืออีก ฿0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card income">
+          <span class="label">รายรับเดือนนี้</span>
+          <strong id="totalIncome">฿0</strong>
+          <small id="tripCount">0 รายการ</small>
+        </div>
+        <div class="summary-card expense">
+          <span class="label">รายจ่ายเดือนนี้</span>
+          <strong id="totalExpense">฿0</strong>
+          <small id="expenseCount">0 รายการ</small>
+        </div>
+        <div class="summary-card net">
+          <span class="label">คงเหลือสุทธิ</span>
+          <strong id="netAmount">฿0</strong>
+          <small id="avgDaily">เฉลี่ย ฿0/วัน</small>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>สัดส่วนรายรับเดือนนี้</h3>
+        <div id="incomeBreakdown" class="breakdown-list"></div>
+      </div>
+
+      <div class="chart-card">
+        <h3>สัดส่วนรายจ่ายเดือนนี้</h3>
+        <div id="expenseBreakdown" class="breakdown-list"></div>
+      </div>
+    </section>
+
+    <!-- ADD ENTRY -->
+    <section id="tab-add" class="tab-panel">
+      <div class="form-card">
+        <h3>เพิ่มรายการใหม่</h3>
+
+        <div class="type-toggle">
+          <button class="type-btn active" data-type="income">💰 รายรับ</button>
+          <button class="type-btn" data-type="expense">💸 รายจ่าย</button>
+        </div>
+
+        <form id="entryForm">
+          <div class="field">
+            <label>วันที่</label>
+            <input type="date" id="entryDate" required />
+          </div>
+
+          <div class="field">
+            <label>หมวดหมู่</label>
+            <select id="entryCategory" required></select>
+          </div>
+
+          <div class="field">
+            <label>จำนวนเงิน (บาท)</label>
+            <input type="number" id="entryAmount" inputmode="decimal" step="0.01" min="0" placeholder="0.00" required />
+          </div>
+
+          <div class="field">
+            <label>หมายเหตุ <span class="optional">— ไม่ต้องกรอกก็ได้</span></label>
+            <input type="text" id="entryNote" placeholder="เช่น ส่งลูกค้าจากสนามบิน" />
+          </div>
+
+          <button type="submit" class="primary-btn">บันทึก</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- LIST -->
+    <section id="tab-list" class="tab-panel">
+      <div class="list-filter">
+        <button class="filter-btn active" data-filter="all">ทั้งหมด</button>
+        <button class="filter-btn" data-filter="income">รายรับ</button>
+        <button class="filter-btn" data-filter="expense">รายจ่าย</button>
+      </div>
+      <div id="entryList" class="entry-list"></div>
+      <div class="export-row">
+        <button id="exportBtn" class="secondary-btn">📥 ดาวน์โหลดข้อมูล (CSV)</button>
+        <button id="clearBtn" class="danger-btn">🗑 ลบข้อมูลทั้งหมด</button>
+      </div>
+    </section>
+
+    <!-- GOAL -->
+    <section id="tab-goal" class="tab-panel">
+      <div class="form-card">
+        <h3>ตั้งเป้ารายได้ต่อเดือน</h3>
+        <p class="help-text">ตั้งเป้าหมายรายได้ที่อยากทำให้ได้ในแต่ละเดือน ระบบจะคำนวณว่าทำได้กี่ % แล้ว</p>
+        <form id="goalForm">
+          <div class="field">
+            <label>เป้ารายได้ (บาท/เดือน)</label>
+            <input type="number" id="goalInput" min="0" step="100" placeholder="เช่น 30000" required />
+          </div>
+          <button type="submit" class="primary-btn">บันทึกเป้าหมาย</button>
+        </form>
+      </div>
+
+      <div class="form-card">
+        <h3>คำนวณรายได้สุทธิ</h3>
+        <div class="stat-row">
+          <span>รายรับเดือนนี้</span><strong id="goalIncomeShow">฿0</strong>
+        </div>
+        <div class="stat-row">
+          <span>รายจ่ายเดือนนี้</span><strong id="goalExpenseShow">฿0</strong>
+        </div>
+        <div class="stat-row total">
+          <span>กำไรสุทธิ</span><strong id="goalNetShow">฿0</strong>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
